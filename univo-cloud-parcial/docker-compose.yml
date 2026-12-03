@@ -1,0 +1,57 @@
+services:
+
+  backend1:
+    build: .
+    image: univo-web:parcial
+    hostname: backend1
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - contenido_html:/usr/share/nginx/html
+    restart: unless-stopped
+
+  backend2:
+    image: univo-web:parcial
+    hostname: backend2
+    volumes:
+      - contenido_html:/usr/share/nginx/html:ro
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:alpine
+
+    ports:
+      - "127.0.0.1:8091:80"
+      - "127.0.0.1:8444:443"
+
+    volumes:
+      - ./nginx/balanceador.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./seguridad/certs:/etc/nginx/certs:ro
+      - ./seguridad/.htpasswd:/etc/nginx/.htpasswd:ro
+      - ./logs/nginx:/var/log/nginx
+
+    depends_on:
+      - backend1
+      - backend2
+      - api
+
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - datos_redis:/data
+    command: ["redis-server", "--appendonly", "yes"]
+    restart: unless-stopped
+
+  api:
+    build: ./api
+    environment:
+      REDIS_HOST: redis
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+volumes:
+  contenido_html:
+  datos_redis:

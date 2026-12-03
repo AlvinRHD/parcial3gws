@@ -1,0 +1,16 @@
+services:
+
+  backend1:
+    build: .
+    image: univo-web:parcial
+
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    volumes:
+      - contenido_html:/usr/share/nginx/html
+
+    restart: unless-stopped
+
+volumes:
+  contenido_html:
